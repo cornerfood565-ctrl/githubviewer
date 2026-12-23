@@ -3,6 +3,7 @@ import { env, isSupabaseConfigured } from "./env";
 import { hashPassword, randomToken, signToken, uid, verifyPassword, verifyToken } from "./crypto";
 import { readDb, updateDb } from "./localDb";
 import { getProfile, upsertProfile } from "./store";
+import { ensureDemoData } from "./demo";
 import type { User } from "./types";
 
 export const SESSION_COOKIE = "gpi_session";
@@ -108,6 +109,20 @@ function loginLocal(email: string, password: string) {
   setCookie(signToken({ kind: "local", user_id: user.id, session_id: sessionId }));
   return { user: { id: user.id, email: user.email }, token: sessionId, kind: "local" as const };
 }
+/**
+ * One-click demo access (local mode only). Seeds a clearly-labelled sample
+ * workspace so visitors can see the dashboard, reports and history without
+ * an account. Never available when Supabase Auth is configured.
+ */
+export async function demoSignIn() {
+  if (isSupabaseConfigured()) throw new Error("Demo login is only available in local mode. Sign in with your account instead.");
+  const demo = ensureDemoData();
+  const sessionId = randomToken(24);
+  updateDb((d) => { const u = d.users.find((x) => x.id === demo.id); if (u) u.sessions[sessionId] = { created_at: new Date().toISOString() }; });
+  setCookie(signToken({ kind: "local", user_id: demo.id, session_id: sessionId }));
+  return { user: { id: demo.id, email: demo.email }, token: sessionId, kind: "local" as const };
+}
+
 export async function signOut(session?: Session) {
   if (session?.kind === "local") {
     updateDb((d) => { const u = d.users.find((x) => x.id === session.user.id); if (u) delete u.sessions[session.token]; });

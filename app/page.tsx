@@ -21,6 +21,7 @@ export default function Home() {
         </p>
         <div className="mt-8 flex flex-wrap gap-3">
           <Button href="/signup">Get started</Button>
+          <Button variant="ghost" href="/login">View demo dashboard</Button>
           <Button variant="ghost" href="/login">Sign in to your workspace</Button>
         </div>
         <div className="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
