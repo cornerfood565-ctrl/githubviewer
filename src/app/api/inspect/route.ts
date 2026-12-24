@@ -29,8 +29,9 @@ export async function POST(req:Request){
    if(total>65000)break;
    const blob=await octokit.rest.git.getBlob({owner:repo.full_name.split("/")[0],repo:repo.full_name.split("/")[1],file_sha:item.sha});
    if(blob.data.encoding!=="base64")continue;
-   const content=Buffer.from(blob.data.content,"base64").toString("utf8");
+   let content=Buffer.from(blob.data.content,"base64").toString("utf8");
    if(content.includes("\u0000"))continue;
+   content=content.replace(/-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?-----END [A-Z ]*PRIVATE KEY-----/g,"[REDACTED PRIVATE KEY]").replace(/(gh[pousr]_[A-Za-z0-9_]{20,}|github_pat_[A-Za-z0-9_]{20,}|AKIA[0-9A-Z]{16})/g,"[REDACTED TOKEN]").replace(/((?:api[_-]?key|secret|password|token)\s*[:=]\s*)["\x27]?[^\s,"\x27}]+/gi,"$1[REDACTED]");
    const clipped=content.slice(0,Math.min(content.length,8000));
    const numbered=clipped.split("\n").map((line,i)=>`${i+1}: ${line}`).join("\n");
    snippets.push(`FILE: ${item.path}\n${numbered}`);total+=numbered.length;
