@@ -21,7 +21,7 @@ export async function POST(req:Request){
  if(insertError||!inspection)return NextResponse.json({error:"Could not create inspection record"},{status:500});
  try{
   const octokit=await getGitHubApp().getInstallationOctokit(Number(repo.installation_id));
-  const tree=await octokit.rest.git.getTree({owner:repo.full_name.split("/")[0],repo:repo.full_name.split("/")[1],tree_sha:repo.default_branch,recursive:"1"});
+  const owner=repo.full_name.split("/")[0];const name=repo.full_name.split("/")[1];const branchRef=await octokit.rest.git.getRef({owner,repo:name,ref:"heads/"+repo.default_branch});const tree=await octokit.rest.git.getTree({owner,repo:name,tree_sha:branchRef.data.object.sha,recursive:"1"});
   const candidates=tree.data.tree.filter(x=>x.type==="blob"&&x.path&&sourceExt.test(x.path)&&!blocked.test(x.path)&&!secretLike.test(x.path)&&((x.size??0)<30000)).slice(0,30);
   const snippets:string[]=[];let total=0;
   for(const item of candidates){
