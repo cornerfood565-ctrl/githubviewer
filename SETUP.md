@@ -19,9 +19,9 @@ Fill in the environment values. Never commit `.env.local`.
 Run `supabase/migrations/0001_initial_schema.sql` in the Supabase SQL editor. Enable email/password authentication and configure the site URL plus `/auth/callback` redirect URL.
 
 ## 4. Current implementation status
-The repository contains the Next.js application foundation, Titanium Black interface, Supabase auth pages/session helpers, dashboard data queries, repository list page, environment template, and initial RLS-protected schema.
+Implemented in this repository: Next.js application foundation, Titanium Black interface, Supabase auth pages/session helpers, RLS schema, GitHub App installation ID capture, repository synchronization, manual-only Groq inspection endpoint, basic report/history pages, and a first pass at secret redaction.
 
-The GitHub App installation callback and repository synchronization, manual Groq inspection worker, detailed reports, Discord delivery, and scheduled reminder worker still require implementation and configuration. The UI does not pretend these integrations are connected. Do not deploy this as a finished production system until those milestones are completed and tested.
+Still incomplete: GitHub App setup hardening/state validation and full webhook lifecycle, report comparison/deletion/export, verified dependency vulnerability feeds, Discord webhook encryption and delivery, scheduled reminder worker, rate limiting, automated tests, audit logging, and production deployment validation. Do not treat this as production-ready until these are completed and tested.
 
 ## 5. Manual-only guarantee
 Do not attach inspection work to GitHub webhooks, login, page loads, or repository sync. The inspection API must be invoked only by an authenticated user action and must verify repository installation access before reading files.
